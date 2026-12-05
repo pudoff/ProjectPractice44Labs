@@ -137,7 +137,7 @@ def merge_pdf_and_ocr(pdf_items: list[dict], ocr_items: list[dict]) -> list[dict
                 target.setdefault('issues', []).extend(ocr.get('issues', []))
         else:
             item = dict(ocr)
-            item["source"] = "paddleocr"
+            item.setdefault("source", "paddleocr")
             unmatched.append(item)
     combined = result + unmatched
     combined.sort(key=lambda item: (

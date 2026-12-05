@@ -4,7 +4,7 @@ import json
 import os
 import urllib.request
 from pathlib import Path
-from service.models import digest, paths
+from service.models import digest, manifest_path, paths
 from service.settings import model_dir
 
 SOURCES = Path(__file__).resolve().parents[1] / "models" / "SOURCES.json"
@@ -42,9 +42,9 @@ def main():
     manifest = {key: {"filename": obj.name, "sha256": digest(obj),
                       "bytes": obj.stat().st_size} for key, obj in present.items()}
     if opts.download or opts.register:
-        (root / "manifest.local.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        manifest_path().write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     else:
-        snap = root / "manifest.local.json"
+        snap = manifest_path()
         if snap.exists():
             recorded = json.loads(snap.read_text(encoding="utf-8"))
             if recorded != manifest:

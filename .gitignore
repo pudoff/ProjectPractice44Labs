@@ -46,4 +46,5 @@ mlcv/build/
 # Locally downloaded OCR models
 /models/*
 !/models/SOURCES.json
+!/models/rec_opengost.onnx
 /mlocr/OD-OCR-System-for-Engineering-Drawings-main
