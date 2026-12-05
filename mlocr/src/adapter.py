@@ -85,7 +85,7 @@ def to_drawing(observations, cv):
         box_height = float(np.ptp(across))
         if box_height <= 0:
             continue
-        height = box_height*(DETECTOR_BOX_TO_TEXT_HEIGHT if item.get('source') == 'paddleocr' else 1)
+        height = box_height*(DETECTOR_BOX_TO_TEXT_HEIGHT if item.get('source') in {'paddleocr', 'rapidocr'} else 1)
         insert = u*along.min()+v*(across.min()+(box_height-height)/2)   # stays in the middle of its box
         result['texts'].append({'id': item['id'], 'value': item['text'], 'insert': insert.tolist(),
                                 'height': height, 'rotation': angle})

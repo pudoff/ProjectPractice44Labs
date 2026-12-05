@@ -31,4 +31,5 @@ result*.dxf
 .local-backups/
 mlocr/.venv/
 mlocr/results/
+mlocr/training/
 mlocr/OD-OCR-System-for-Engineering-Drawings-main/

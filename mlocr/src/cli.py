@@ -268,7 +268,8 @@ def get_engine(det=None, rec=None):
                      text_det_limit_side_len=4096, text_det_limit_type='max')
 
 
-def recognize_file(path, *, page=1, dpi=300, det=None, rec=None, crop_origin=None, source_size=None, max_crop_passes=24):
+def recognize_file(path, *, page=1, dpi=300, det=None, rec=None, crop_origin=None, source_size=None, max_crop_passes=24,
+                   engine=None, engine_name="paddleocr"):
     from mlocr import __version__
     started = time.perf_counter()
     path = Path(path)
@@ -279,7 +280,8 @@ def recognize_file(path, *, page=1, dpi=300, det=None, rec=None, crop_origin=Non
     result_pages = []
     # Validate/load a page before loading the model; render one page at a time.
     for page_id, image in iter_pages(path, page, dpi):
-        engine = get_engine(det, rec)
+        if engine is None:
+            engine = get_engine(det, rec)
         height, width = image.shape[:2]
         source_width, source_height = source_size or (width, height)
         if crop_origin and (min(crop_origin) < 0 or crop_origin[0]+width > source_width or crop_origin[1]+height > source_height):
@@ -309,7 +311,7 @@ def recognize_file(path, *, page=1, dpi=300, det=None, rec=None, crop_origin=Non
             angle = float((np.degrees(np.arctan2(delta[1], delta[0])) + 90) % 180 - 90)
             poly = polygon.tolist()
             record = enrich({'id': f'{page_id}-ocr-{len(items)+1:04d}', 'page': page_id,
-                             'text': item['text'], 'score': item['score'], 'source': 'paddleocr',
+                             'text': item['text'], 'score': item['score'], 'source': engine_name,
                              'alternatives': item['alternatives'], 'angle_deg': angle,
                              'selected_pass_angle_deg': item.get('pass_angle_deg', 0),
                              'selection_basis': ('visible_vertical_gridline_split' if item.get('split_from')

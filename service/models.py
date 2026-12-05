@@ -1,5 +1,6 @@
 """Fail-closed OCR model selection. No fallback to network/cache/site-packages."""
 import hashlib
+import os
 from pathlib import Path
 
 from .settings import model_dir
@@ -16,6 +17,21 @@ CV_MODEL_FILES = {
 }
 DICT_NAME = "ppocrv5_eslav_dict.txt"
 
+OPENGOST_REC = ("rec_opengost.onnx", "6ae9ba0c3ea142b0800657e1d7d2d59149f96b67125bd58d58badb4facd633ef")
+
+
+def recognizer_profile() -> str:
+    profile = os.environ.get("RAPIDOCR_RECOGNIZER", "eslav")
+    if profile not in {"eslav", "opengost"}:
+        raise ValueError(f"Unknown RAPIDOCR_RECOGNIZER: {profile!r}")
+    return profile
+
+
+def manifest_path() -> Path:
+    name = "manifest.opengost.json" if recognizer_profile() == "opengost" else "manifest.local.json"
+    return model_dir() / name
+
+
 def digest(path: Path) -> str:
     d = hashlib.sha256()
     with path.open("rb") as f:
@@ -26,6 +42,8 @@ def digest(path: Path) -> str:
 def paths(*, check: bool = True, include_cv: bool = False) -> dict[str, Path]:
     root = model_dir()
     files = {**MODEL_FILES, **(CV_MODEL_FILES if include_cv else {})}
+    if recognizer_profile() == "opengost":
+        files["rec"] = OPENGOST_REC
     result = {k: root / fn for k, (fn, _) in files.items()}
     result["dict"] = root / DICT_NAME
     if check:

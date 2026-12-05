@@ -10,11 +10,9 @@ def configure_local_models():
     settings = get_settings()
     if not settings.require_local_models:
         return
-    from service.models import digest, paths, rapidocr_params
-    from service.settings import model_dir
+    from service.models import digest, manifest_path, paths, rapidocr_params
     assets = paths(check=True, include_cv=True)
-    manifest_path = model_dir() / "manifest.local.json"
-    recorded = json.loads(manifest_path.read_text(encoding="utf-8"))
+    recorded = json.loads(manifest_path().read_text(encoding="utf-8"))
     actual = {key: {"filename": path.name, "sha256": digest(path), "bytes": path.stat().st_size}
               for key, path in assets.items()}
     if recorded != actual:
